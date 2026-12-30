@@ -53,5 +53,22 @@ python server.py --port 8000 --delay 800
 ### 5. Ảnh chụp màn hình kết quả chạy chương trình
 ![Kết quả chạy chương trình Lab 01](screenshots/demo_output.png)
 
-- Log đầy đủ của lần chạy kiểm thử gần nhất được lưu tại: [`output/run_output.txt`](output/run_output.txt)
-- Báo cáo chi tiết định dạng Word đính kèm tại: [`docs/Bao_Cao_Lab1_Latency_Hiding.docx`](docs/Bao_Cao_Lab1_Latency_Hiding.docx)
+### 6. Báo cáo thiết kế, Phân tích kỹ thuật & Kết quả kiểm thử
+#### 6.1. Ranh giới phân tách Client – Server & Bảo mật
+- **Client-side (`index.html`):** Kiểm tra cú pháp cục bộ không phụ thuộc trạng thái toàn cục (độ dài `username`, định dạng `email`, độ mạnh `password`, `phone` 10 chữ số bắt đầu bằng `0`) trước khi gửi HTTP `POST /register`.
+- **Server-side (`server.py`):** Giữ vai trò *authoritative validation* — luôn kiểm tra lại toàn bộ quy tắc đầu vào (chống bypass/tampering từ Client gửi thẳng HTTP request), kiểm tra trùng `username` trong `RegistrationState` và giới hạn `Content-Length`.
+
+#### 6.2. Đối chiếu 8 Giả định sai lầm của Peter Deutsch
+- **Giả định #2 (Độ trễ bằng 0):** Kiểm tra cục bộ loại bỏ hoàn toàn độ trễ vòng lặp WAN (`~800 ms`/lần nhập sai).
+- **Giả định #3 (Băng thông vô hạn):** Loại bỏ 100% lưu lượng HTTP cho các form sai định dạng.
+- **Giả định #1 & #4 (Mạng tin cậy & An toàn):** Server bắt buộc kiểm tra lại dữ liệu nhận được vì Client không thể tự xác minh trạng thái duy nhất toàn cục hoặc sự can thiệp gói tin.
+
+#### 6.3. Kết quả đo kiểm thực tế (`benchmark.py`)
+| Chế độ kiểm tra (5 mẫu dữ liệu sai) | Trung bình / lần | Tổng thời gian | Số WAN calls |
+| :--- | :---: | :---: | :---: |
+| **Task 1 — Server-Side Only (`800 ms` RTT)** | `802.59 ms` | `4012.94 ms` | `5` |
+| **Task 2 — Client-Local Validation** | `0.0097 ms` | `0.0486 ms` | `0` |
+| **Chênh lệch (Delta)** | **Giảm `802.58 ms`/lần (-100%)** | **Tiết kiệm 100% băng thông lỗi** | **-5 calls** |
+
+- Log đầy đủ của lần chạy kiểm thử gần nhất: [`output/run_output.txt`](output/run_output.txt)
+- Báo cáo chi tiết định dạng Word đính kèm: [`docs/Bao_Cao_Lab1_Latency_Hiding.docx`](docs/Bao_Cao_Lab1_Latency_Hiding.docx)
