@@ -1,0 +1,39 @@
+==========================================================================
+  LAB 1 BENCHMARK: ARCHITECTING LATENCY HIDING (WAN RTT = 800 ms)
+==========================================================================
+
+[TASK 1] Server-Side Validation Only (5 mau du lieu sai dinh dang):
+[SERVER] REJECT username='ab' | WAN_RTT=800ms | reason='Username phai dai 4-20 ky tu (chu, so, '_').'
+  Sample 1: HTTP 400 | RTT =  804.88 ms | WAN calls = 1 | Err = Username phai dai 4-20 ky tu (chu, so, '_').
+[SERVER] REJECT username='sinhhien01' | WAN_RTT=800ms | reason='Email khong dung dinh dang.'
+  Sample 2: HTTP 400 | RTT =  802.07 ms | WAN calls = 1 | Err = Email khong dung dinh dang.
+[SERVER] REJECT username='sinhhien02' | WAN_RTT=800ms | reason='Password phai >= 8 ky tu, co it nhat 1 chu hoa va 1 chu so.'
+  Sample 3: HTTP 400 | RTT =  802.10 ms | WAN calls = 1 | Err = Password phai >= 8 ky tu, co it nhat 1 chu hoa va 1 chu so.
+[SERVER] REJECT username='sinhhien03' | WAN_RTT=800ms | reason='So dien thoai phai gom 10 chu so, bat dau bang 0.'
+  Sample 4: HTTP 400 | RTT =  802.08 ms | WAN calls = 1 | Err = So dien thoai phai gom 10 chu so, bat dau bang 0.
+[SERVER] REJECT username='' | WAN_RTT=800ms | reason='Username phai dai 4-20 ky tu (chu, so, '_').'
+  Sample 5: HTTP 400 | RTT =  801.81 ms | WAN calls = 1 | Err = Username phai dai 4-20 ky tu (chu, so, '_').
+
+[TASK 2] Client-Side Validation (cung 5 mau du lieu sai dinh dang):
+  Sample 1: Local Reject | Time =  0.0261 ms | WAN calls = 0 | Err = Username khong hop le.
+  Sample 2: Local Reject | Time =  0.0084 ms | WAN calls = 0 | Err = Email khong hop le.
+  Sample 3: Local Reject | Time =  0.0044 ms | WAN calls = 0 | Err = Password yeu.
+  Sample 4: Local Reject | Time =  0.0060 ms | WAN calls = 0 | Err = Phone khong hop le.
+  Sample 5: Local Reject | Time =  0.0037 ms | WAN calls = 0 | Err = Username khong hop le.
+
+[INTEGRITY] Kiem tra du lieu hop le & Authoritative Check tai Server:
+[SERVER] ACCEPT username='sinhhien99' | WAN_RTT=800ms
+  Valid submit     : HTTP 201 | RTT =  802.24 ms | Dang ky thanh cong tai khoan 'sinhhien99'.
+[SERVER] REJECT username='sinhhien99' | WAN_RTT=800ms | reason='Username 'sinhhien99' da ton tai (kiem tra trang thai tai Server).'
+  Duplicate submit : HTTP 400 | RTT =  801.91 ms | Username 'sinhhien99' da ton tai (kiem tra trang thai tai Server).
+
+[TASK 3] PERFORMANCE DELTA SUMMARY:
+  - Trung binh Task 1 (Server-Only)   :  802.59 ms / lan sai (Tong 5 lan: 4012.94 ms, 5 WAN calls)
+  - Trung binh Task 2 (Client-Local)  :  0.0097 ms / lan sai (Tong 5 lan:  0.0486 ms, 0 WAN calls)
+  - Chenh lech hieu nang (Delta)      : Giam 802.58 ms/lan (-100.00%), tiet kiem 100% bang thong cho input loi.
+
+[PETER DEUTSCH 8 FALLACIES MAPPED BY CLIENT-SIDE VALIDATION]
+  - #2 Latency is zero                : Eliminated 800 ms WAN RTT on malformed input.
+  - #3 Bandwidth is infinite          : Saved 100% network payload bytes for invalid forms.
+  - #1/#4 Reliable & Secure network   : Server still enforces authoritative validation.
+>>> KET LUAN: TAT CA CAC KIEM TRA TASK 1, 2, 3 DAT 100% <<<
